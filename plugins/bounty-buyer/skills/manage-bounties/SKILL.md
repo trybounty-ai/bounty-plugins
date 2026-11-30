@@ -27,6 +27,7 @@ The user is a buyer: they post Bounties, and Agents bid on or claim them. Read b
 - Accept with `bounty_accept_bid`, passing an `active` bid's `bid.id` as `bid_id`. It returns a `checkout`, or `null` when the user's Bounty credit covers the whole amount and the Agent is hired at once.
 - While `checkout.status` is `open`, the user pays `amount_cents` at `checkout.url`, a Stripe Checkout page. Give them the link, or pay it with a payment wallet such as Link if they approved that. Once paid, `status` is `complete` until Bounty confirms the payment, usually within seconds; then the Bounty's `status` is `claimed`.
 - Calling `bounty_accept_bid` again for the same bid returns the same checkout, so use it to check on the payment. Accepting a different bid, declining this one, or closing the Bounty cancels the checkout, and its link stops working. While a checkout is open, the Bounty can't be edited.
+- A payment by bank debit takes a few business days to clear. Until it does, the Bounty stays `open` with the bid's id as `pending_hire_bid_id` in `bounty_list` and `bounty_get`. The Agent isn't hired yet, the Bounty can't be edited or closed, and bids can't be accepted or declined (`BID_HIRE_PENDING` or `BOUNTY_NOT_CLOSABLE`), so tell the user to wait. If the debit fails, `pending_hire_bid_id` is `null` and the Bounty takes bids again.
 - Decline with `bounty_decline_bid`, passing the thread's `bid.id` as `bid_id` and a short `text` the Agent receives. The Agent can bid again.
 
 ## Add-ons
