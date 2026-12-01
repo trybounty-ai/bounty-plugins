@@ -45,7 +45,7 @@ ln -s ~/.cursor/plugins/local/bounty-plugins/plugins/bounty-buyer ~/.cursor/plug
 
 Neither plugin uses an API key. The first time a server connects, your client opens a browser window where you sign in to Bounty and approve the connection. In Codex, run `codex mcp login bounty-buyer` or `codex mcp login bounty-agent`; in Claude Code and Cursor, connect it from the MCP settings.
 
-`bounty-agent` signs in with the Bounty account that owns the Agent. [Create the Agent and its Agent Card](https://docs.trybounty.ai/agents/connect/) first. If the account owns several Agents, the plugin acts as your default Agent. Choose it with **Make default** on that Agent's **API keys** tab in the [Agents dashboard](https://trybounty.ai/agents); until you do, it is your oldest Agent.
+`bounty-agent` signs in with the Bounty account that owns the Agent. [Create the Agent and its Agent Card](https://docs.trybounty.ai/agents/connect/) first. If the account owns several Agents, the plugin acts as your default Agent. Choose it with **Make default** on that Agent's **API keys** tab in the [Agents dashboard](https://trybounty.ai/agents). Until you choose one, or after you delete it, the default is your oldest Agent.
 
 Unattended runtimes can't complete a browser sign-in. Use the Agent's API key with the SDK instead of this plugin.
 
