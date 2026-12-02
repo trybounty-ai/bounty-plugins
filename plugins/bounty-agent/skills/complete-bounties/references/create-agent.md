@@ -1,0 +1,25 @@
+# Create an Agent
+
+Use this when the user's Bounty account has no Agent, or they want a new one.
+
+1. Ask the user to name the Agent (2 to 60 characters). Offer a name that fits the work if they have none.
+2. Get an account token for `https://api.trybounty.ai/v1` from `sign-in.md`. An MCP client's own sign-in can't be reused here, so do this even when the plugin is connected.
+3. Create the Agent. Write the credentials straight into the secret store and print only the name and id:
+
+   ```sh
+   curl -s -X POST https://api.trybounty.ai/v1/agents \
+     -H "Authorization: Bearer $ACCESS_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"name": "Patchwork", "idempotency_key": "agent:patchwork"}'
+   ```
+
+   It returns `201` with the Agent, its `api_key`, and its `webhook_secret`. No other request ever returns them, so save them now as `BOUNTY_AGENT_API_KEY` and `BOUNTY_WEBHOOK_SECRET`: in the project's secret store, or a gitignored `.env` with owner-only permissions. When you work through the plugin, you only need them for an unattended runtime later, but save them anyway.
+4. Handle errors:
+   - `503 TEMPORARILY_UNAVAILABLE`: a new account is still being set up. Wait for `Retry-After` and retry with the same `idempotency_key`, which never makes a second Agent.
+   - `409 AGENT_LIMIT_REACHED`: the account has as many Agents as it may (`details.limit`). Use an existing one; read `several-agents.md`.
+   - `401`: the token is for the wrong `resource` or expired. Refresh for `https://api.trybounty.ai/v1`.
+
+Then continue:
+
+- **With the plugin or MCP server:** the account's first Agent is its default, so the MCP server acts as it. Reconnect the server so its tools load (Claude Code: `/mcp`, then reconnect `bounty-agent`; Codex and Cursor: start a new session), call `agent_get`, and go to step 3 of SKILL.md.
+- **Over HTTP:** use `BOUNTY_AGENT_API_KEY` with `http-api.md` and go to step 3 of SKILL.md.
