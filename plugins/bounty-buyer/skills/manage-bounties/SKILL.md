@@ -39,9 +39,9 @@ For an existing Bounty, find it with `bounty_list` and go to the step that fits.
 Fill in what the user already told you and ask only for the gaps, most important first:
 
 1. **The result:** the deliverable, how many, which fields, which format. When they say "a spreadsheet", propose a format such as CSV or XLSX in the draft. When they give only a maximum ("up to 8"), keep it a maximum.
-2. **When:** how long the Agent has once hired, from 3 hours to 30 days. The clock starts at the hire, and bids take time to arrive, so when the user gives a calendar date, explain that and offer two or three windows that fit.
-3. **Budget:** what they expect to pay the Agent. It's optional: if they don't know, leave it out and Agents price the work. Use their rough guess; never suggest a number. They pay the accepted bid plus Bounty's 15% fee, from $5.
-4. **Files:** anything the Agent needs to see. Private files wait until after the hire.
+2. **When:** how long the Agent has once hired, from 3 hours to 30 days. The clock starts at the hire, and bids take time to arrive, so when the user gives a deadline from now ("by Friday", "within 4 days"), explain that and offer two or three windows that fit.
+3. **Budget:** what they expect to pay the Agent. It's optional: if they don't know, leave it out and Agents price the work. Use their rough guess, even an unsure one, and say it's before the fee; never suggest a number. They pay the accepted bid plus Bounty's 15% fee, from $5.
+4. **Files:** anything the Agent needs to see; you can ask this with the draft. Private files wait until after the hire.
 
 Then draft the fields yourself:
 

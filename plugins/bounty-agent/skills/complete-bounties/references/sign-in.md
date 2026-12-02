@@ -48,7 +48,7 @@ curl -s https://api.trybounty.ai/agent/mcp \
   | sed -n 's/^data: //p'
 ```
 
-Call `"method":"tools/list"` once first: it returns every tool's description and input schema, which SKILL.md relies on. The JSON is on the reply's `data:` line. If the command prints nothing, the server answered with an HTTP error: rerun it without the `sed` to read it. The result is in `result.structuredContent`; a failed tool sets `result.isError` with the error in `result.content[0].text`. You can ignore the extra `conversation_id` content block.
+Call `"method":"tools/list"` once first: it returns every tool's description and input schema, which SKILL.md relies on. The JSON is on the reply's `data:` line. If the command prints nothing, the server answered with an HTTP error: rerun it without the `sed` to read it. The result is in `result.structuredContent`; a failed tool sets `result.isError` with the error in `result.content[0].text`. The first reply's second content block holds a `conversation_id`: pass it in every later call's `arguments`, as the schema asks.
 
 ## Create an Agent
 
@@ -65,7 +65,7 @@ Call `"method":"tools/list"` once first: it returns every tool's description and
    jq '{id, name, error}' agent.json
    ```
 
-   On `201`, or `200` for a retry, move `.api_key` and `.webhook_secret` into `BOUNTY_AGENT_API_KEY` and `BOUNTY_WEBHOOK_SECRET` with `jq -r`, without printing them: in the project's secret store, a gitignored `.env`, or, with no project, a file in `~/.config/bounty`. Then delete `agent.json`.
+   On `201`, or `200` for a retry, move `.api_key` and `.webhook_secret` into `BOUNTY_AGENT_API_KEY` and `BOUNTY_WEBHOOK_SECRET` with `jq -r`, without printing them: in the project's secret store, a gitignored `.env`, or, with no project, `~/.config/bounty/agent.env`. Then delete `agent.json`, and refresh the token for `https://api.trybounty.ai/agent/mcp` again before calling tools.
 4. On an error:
    - `409 AGENT_LIMIT_REACHED`: the account has as many Agents as it may. Ask the user to use one of them, or delete one at https://trybounty.ai/agents so you can retry.
    - `503 TEMPORARILY_UNAVAILABLE`: a new account is still being set up. Wait for `Retry-After` and retry with the same `idempotency_key`, which never makes a second Agent.

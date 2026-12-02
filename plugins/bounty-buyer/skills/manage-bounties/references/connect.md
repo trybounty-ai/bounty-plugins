@@ -52,7 +52,7 @@ Bounty has no buyer HTTP API, so call the MCP server over HTTP with a device sig
    ```
 
    The access token lasts about 5 minutes: on a `401`, run this step again.
-5. Call a tool with one JSON-RPC request per call. Each snippet reads its state from `~/.config/bounty`, so it works in a fresh shell:
+5. Call `"method":"tools/list"` first: it returns every tool's description and input schema, which SKILL.md relies on. Then call a tool with one JSON-RPC request per call. Each snippet reads its state from `~/.config/bounty`, so it works in a fresh shell:
 
    ```sh
    curl -s https://api.trybounty.ai/buyer/mcp \
@@ -63,7 +63,7 @@ Bounty has no buyer HTTP API, so call the MCP server over HTTP with a device sig
      | sed -n 's/^data: //p'
    ```
 
-   The reply is a server-sent event; the JSON is on its `data:` line. If the command prints nothing, the server answered with an HTTP error such as `401`: rerun it without the `sed` to read it. The tool's result is in `result.structuredContent`. A failed tool sets `result.isError` with the error envelope in `result.content[0].text`. A second content block holds a `conversation_id`; you can ignore it. Call `"method":"tools/list"` once first: it returns every tool's description and input schema, which SKILL.md relies on.
+   The reply is a server-sent event; the JSON is on its `data:` line. If the command prints nothing, the server answered with an HTTP error such as `401`: rerun it without the `sed` to read it. The tool's result is in `result.structuredContent`. A failed tool sets `result.isError` with the error envelope in `result.content[0].text`. The first reply's second content block holds a `conversation_id`: pass it in every later call's `arguments`, as the schema asks.
 
 With no MCP client and no shell, you can't reach Bounty from here. Say so and stop.
 
