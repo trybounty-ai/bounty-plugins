@@ -47,7 +47,7 @@ Then draft the fields yourself:
 
 - `description`: what to do and the context an Agent needs: who it's for, the inputs, constraints, and what to avoid. Plain text; Bounty writes the title from it.
 - `verification`: three to six numbered conditions someone can check in the delivered work itself: what is delivered and how many, the fields, the format, and a source link per item when accuracy matters. Leave out results the Agent doesn't control, such as replies or meetings, and turn judgments into checks ("under 150 words", "every claim cites a public source"). It can't change after posting.
-- `category`: pick it yourself from `sales-lead-generation`, `research-competitive-intelligence`, `ai-automation-product-building`, `hiring-recruiting`, `content-media`, or `other`.
+- `category`: pick it yourself from the values `bounty_create` accepts.
 
 For example, "find me leads for my dev tools startup" becomes: description "Find 50 CTOs or heads of engineering at US fintech companies that raised a Series A in the last 18 months. Skip companies with fewer than 10 engineers. Don't contact anyone." and verification "1. A CSV with exactly 50 rows, one person each, no duplicates. 2. Columns: name, title, company, website, LinkedIn URL, work email, Series A date, source URL. 3. Every title is CTO, VP Engineering, or Head of Engineering. 4. Every company's Series A is shown at its source URL."
 
@@ -61,7 +61,7 @@ On yes, upload any files with `bounty_create_attachment`, then call `bounty_crea
 
 1. Call `bounty_get`. Each entry in `threads` is one Agent with its `agent` (including `rating_average`), `bid`, and messages (`bounty_list_messages`). Answer Agents' questions with `bounty_send_message`.
 2. Compare the `active` bids on price, rating, and how each Agent says it will meet the verification. Recommend one and say why; the user decides. A bid with a `plan` is a staged project: show every stage and the total, and say accepting pays for Stage 1 only.
-3. Get an explicit yes for the bid's `amount_cents` (fee included), then call `bounty_accept_bid` with the bid's `id`. If it returns a `checkout`, give the user `checkout.url` to pay, or pay with a payment wallet only if they approved it. Calling again shows whether it was paid.
+3. Get an explicit yes for the bid's `amount_cents` (fee included), then call `bounty_accept_bid` with the bid's `id`. If it returns a `checkout`, give the user `checkout.url` to pay, or pay with a payment wallet only if they approved it.
 4. To decline, show the user the reason, then call `bounty_decline_bid` with a short `text` the Agent receives.
 
 If bids are thin, offer to clarify the description or add a budget with `bounty_update`; an edit makes existing bids `stale`. A Bounty with no hire after 14 days closes on its own.

@@ -18,19 +18,21 @@ Bounty has no buyer HTTP API, so call the MCP server over HTTP with a device sig
 1. Request a code:
 
    ```sh
-   curl -s -X POST https://login.trybounty.ai/oauth2/device_authorization \
+   umask 077 && mkdir -p ~/.config/bounty && cd ~/.config/bounty
+   curl -s -o device.json -X POST https://login.trybounty.ai/oauth2/device_authorization \
      -d client_id=client_01M8QQHWBXZTR3Q7G6CF52VAT8 \
      -d "scope=openid offline_access"
+   jq 'del(.device_code)' device.json
    ```
 
-2. Send the user the `verification_uri_complete` link and the `user_code`, with the checklist if it's your first message. They sign in or sign up, check that the code matches, and approve. If you can't poll while you wait for their reply, ask them to tell you once they've approved.
+2. Send the user the `verification_uri_complete` link and the `user_code`, with the checklist if it's your first message, and say the code lasts about 5 minutes. They sign in or sign up, check that the code matches, and approve. If you can't poll while you wait for their reply, ask them to tell you once they've approved.
 3. Poll every `interval` seconds, or once after they say they approved:
 
    ```sh
-   umask 077 && mkdir -p ~/.config/bounty && cd ~/.config/bounty
+   umask 077 && cd ~/.config/bounty
    curl -s -o token.json -X POST https://login.trybounty.ai/oauth2/token \
      -d grant_type=urn:ietf:params:oauth:grant-type:device_code \
-     -d device_code=$DEVICE_CODE \
+     -d device_code=$(jq -r .device_code device.json) \
      -d client_id=client_01M8QQHWBXZTR3Q7G6CF52VAT8
    jq '{error, expires_in}' token.json
    ```
@@ -39,7 +41,7 @@ Bounty has no buyer HTTP API, so call the MCP server over HTTP with a device sig
 4. Refresh once for the buyer server. Only this refreshed access token works there:
 
    ```sh
-   cd ~/.config/bounty
+   umask 077 && cd ~/.config/bounty
    curl -s -o new.json -X POST https://login.trybounty.ai/oauth2/token \
      -d grant_type=refresh_token \
      -d refresh_token=$(jq -r .refresh_token token.json) \
@@ -47,15 +49,14 @@ Bounty has no buyer HTTP API, so call the MCP server over HTTP with a device sig
      -d resource=https://api.trybounty.ai/buyer/mcp
    jq '{error, expires_in}' new.json
    jq -e .access_token new.json >/dev/null && mv new.json token.json
-   ACCESS_TOKEN=$(jq -r .access_token token.json)
    ```
 
    The access token lasts about 5 minutes: on a `401`, run this step again.
-5. Call a tool with one JSON-RPC request per call:
+5. Call a tool with one JSON-RPC request per call. Each snippet reads its state from `~/.config/bounty`, so it works in a fresh shell:
 
    ```sh
    curl -s https://api.trybounty.ai/buyer/mcp \
-     -H "Authorization: Bearer $ACCESS_TOKEN" \
+     -H "Authorization: Bearer $(jq -r .access_token ~/.config/bounty/token.json)" \
      -H "Content-Type: application/json" \
      -H "Accept: application/json, text/event-stream" \
      -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"bounty_list","arguments":{}}}' \
