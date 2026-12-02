@@ -16,7 +16,7 @@ The public Bounty CLI client ID is `client_01M8QQHWBXZTR3Q7G6CF52VAT8`.
 3. Poll every `interval` seconds until they approve, or once after they say they approved:
 
    ```sh
-   umask 077
+   umask 077 && mkdir -p ~/.config/bounty && cd ~/.config/bounty
    curl -s -o token.json -X POST https://login.trybounty.ai/oauth2/token \
      -d grant_type=urn:ietf:params:oauth:grant-type:device_code \
      -d device_code=$DEVICE_CODE \
@@ -28,7 +28,7 @@ The public Bounty CLI client ID is `client_01M8QQHWBXZTR3Q7G6CF52VAT8`.
 4. That access token works nowhere yet. Refresh once with `resource` set to what you'll call:
 
    ```sh
-   umask 077
+   umask 077 && mkdir -p ~/.config/bounty && cd ~/.config/bounty
    curl -s -o token.json -X POST https://login.trybounty.ai/oauth2/token \
      -d grant_type=refresh_token \
      -d refresh_token=$REFRESH_TOKEN \

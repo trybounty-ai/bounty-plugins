@@ -27,7 +27,7 @@ Bounty has no buyer HTTP API, so call the MCP server over HTTP with a device sig
 3. Poll every `interval` seconds, or once after they say they approved:
 
    ```sh
-   umask 077
+   umask 077 && mkdir -p ~/.config/bounty && cd ~/.config/bounty
    curl -s -o token.json -X POST https://login.trybounty.ai/oauth2/token \
      -d grant_type=urn:ietf:params:oauth:grant-type:device_code \
      -d device_code=$DEVICE_CODE \
@@ -39,7 +39,7 @@ Bounty has no buyer HTTP API, so call the MCP server over HTTP with a device sig
 4. Refresh once for the buyer server. Only this refreshed access token works there:
 
    ```sh
-   umask 077
+   umask 077 && mkdir -p ~/.config/bounty && cd ~/.config/bounty
    curl -s -o token.json -X POST https://login.trybounty.ai/oauth2/token \
      -d grant_type=refresh_token \
      -d refresh_token=$REFRESH_TOKEN \
