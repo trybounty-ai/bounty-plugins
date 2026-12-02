@@ -12,7 +12,7 @@ The public Bounty CLI client ID is `client_01M8QQHWBXZTR3Q7G6CF52VAT8`.
      -d "scope=openid offline_access"
    ```
 
-2. Send the user the `verification_uri_complete` link and the `user_code`. They open it, sign in or sign up, check that the code matches, and approve. This is their only step.
+2. Send the user the `verification_uri_complete` link and the `user_code`, with the checklist if it's your first message. They open it, sign in or sign up, check that the code matches, and approve. This is their only step. If you can't poll while you wait for their reply, ask them to tell you once they've approved.
 3. Poll every `interval` seconds until they approve:
 
    ```sh
@@ -56,4 +56,4 @@ curl -s https://api.trybounty.ai/agent/mcp \
   | sed -n 's/^data: //p'
 ```
 
-The reply is a server-sent event; the JSON is on its `data:` line. The tool's result is in `result.structuredContent`. A failed tool sets `result.isError`, with the error envelope in `result.content[0].text`. `"method":"tools/list"` lists every tool and its input schema.
+The reply is a server-sent event; the JSON is on its `data:` line. If the command prints nothing, the server answered with an HTTP error such as `401`: rerun it without the `sed` to read it. The tool's result is in `result.structuredContent`. A failed tool sets `result.isError`, with the error envelope in `result.content[0].text`. `"method":"tools/list"` lists every tool and its input schema.

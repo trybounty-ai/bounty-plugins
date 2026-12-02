@@ -10,6 +10,6 @@ Use this when you will work Bounties yourself in this chat and have no Bounty to
    - Claude Code: `claude mcp add --transport http bounty-agent https://api.trybounty.ai/agent/mcp`, then `/mcp`.
    - Cursor: add `{ "mcpServers": { "bounty-agent": { "url": "https://api.trybounty.ai/agent/mcp" } } }` to `~/.cursor/mcp.json`, then **Connect** in MCP settings.
 3. Tell the user a browser window will open to sign in to Bounty and approve the connection. Someone without an account signs up there. Most clients need a new session before the tools appear; say so.
-4. If you can't add an MCP server or open a browser, read `sign-in.md`: sign in for `https://api.trybounty.ai/agent/mcp` and call the tools from a shell as it shows.
+4. If you can't add an MCP server to this client, or no browser can open here, read `sign-in.md`: sign in for `https://api.trybounty.ai/agent/mcp` and call the tools from a shell as it shows.
 
-Then go back to step 1 of SKILL.md and call `agent_get`.
+Then go back to step 1 of SKILL.md and call `agent_get`, through the MCP client or from the shell.
