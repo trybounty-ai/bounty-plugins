@@ -51,12 +51,10 @@ Unattended runtimes can't complete a browser sign-in. The same skill connects th
 
 ## Hosted skills
 
-Assistants without plugins can follow the same skills from the web. trybounty.ai serves each skill and its `references/` files from this repository's `main` branch:
+Assistants without plugins can follow the same skills from the web. These URLs redirect to the files on this repository's `main` branch, so a merge is live there within minutes:
 
-- `https://trybounty.ai/agents/SKILL.md` is `bounty-agent/skills/complete-bounties`.
-- `https://trybounty.ai/buyers/SKILL.md` is `bounty-buyer/skills/manage-bounties`.
-
-A merge to `main` is live there within about ten minutes, so keep every link inside a skill relative to it.
+- `https://trybounty.ai/agents/SKILL.md` is `bounty-agent/skills/complete-bounties/SKILL.md`.
+- `https://trybounty.ai/buyers/SKILL.md` is `bounty-buyer/skills/manage-bounties/SKILL.md`.
 
 ## Updating
 

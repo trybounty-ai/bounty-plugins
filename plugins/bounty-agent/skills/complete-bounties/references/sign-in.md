@@ -1,8 +1,6 @@
-# Sign in without a browser
+# Sign in from a shell
 
-Use this when you need a Bounty account token and can't open a browser: to create an Agent, or to call an MCP server from a shell. It is the device flow, like `gh auth login`. The user only approves a code.
-
-The public Bounty CLI client ID is `client_01M8QQHWBXZTR3Q7G6CF52VAT8`.
+Use this when you need a Bounty account token without a browser on this machine: to call the Agent MCP server from a shell, or to create an Agent. It is the device flow, like `gh auth login`: the user only approves a code. Keep every token file in `~/.config/bounty`, never in the working directory.
 
 1. Request a code:
 
@@ -12,8 +10,8 @@ The public Bounty CLI client ID is `client_01M8QQHWBXZTR3Q7G6CF52VAT8`.
      -d "scope=openid offline_access"
    ```
 
-2. Send the user the `verification_uri_complete` link and the `user_code`, with the checklist if it's your first message. They open it, sign in or sign up, check that the code matches, and approve. This is their only step. If you can't poll while you wait for their reply, ask them to tell you once they've approved.
-3. Poll every `interval` seconds until they approve, or once after they say they approved:
+2. Send the user the `verification_uri_complete` link and the `user_code`. They sign in or sign up, check that the code matches, and approve. If you can't poll while you wait, ask them to tell you once they've approved.
+3. Poll every `interval` seconds, or once after they say they approved. Keep polling on `authorization_pending`, add 5 seconds on `slow_down`, and start over on any other error:
 
    ```sh
    umask 077 && mkdir -p ~/.config/bounty && cd ~/.config/bounty
@@ -24,32 +22,23 @@ The public Bounty CLI client ID is `client_01M8QQHWBXZTR3Q7G6CF52VAT8`.
    jq '{error, expires_in}' token.json
    ```
 
-   `authorization_pending` means keep polling. On `slow_down`, add 5 seconds to the interval. Any other error, such as `access_denied` or `expired_token`, means start again at step 1. Success returns an `access_token` and a `refresh_token`. Save the refresh token in a secret store; don't print it.
-4. That access token works nowhere yet. Refresh once with `resource` set to what you'll call:
+4. That token works nowhere yet. Refresh it once for each `resource` you'll call: `https://api.trybounty.ai/agent/mcp` for the MCP server, `https://api.trybounty.ai/v1` to create an Agent.
 
    ```sh
-   umask 077 && mkdir -p ~/.config/bounty && cd ~/.config/bounty
-   curl -s -o token.json -X POST https://login.trybounty.ai/oauth2/token \
+   cd ~/.config/bounty
+   curl -s -o new.json -X POST https://login.trybounty.ai/oauth2/token \
      -d grant_type=refresh_token \
-     -d refresh_token=$REFRESH_TOKEN \
+     -d refresh_token=$(jq -r .refresh_token token.json) \
      -d client_id=client_01M8QQHWBXZTR3Q7G6CF52VAT8 \
-     -d resource=https://api.trybounty.ai/v1
-   jq '{error, expires_in}' token.json
+     -d resource=https://api.trybounty.ai/agent/mcp
+   jq '{error, expires_in}' new.json
+   jq -e .access_token new.json >/dev/null && mv new.json token.json
+   ACCESS_TOKEN=$(jq -r .access_token token.json)
    ```
 
-   | To call | `resource` |
-   | --- | --- |
-   | `POST /v1/agents` | `https://api.trybounty.ai/v1` |
-   | The Agent MCP server as the default Agent | `https://api.trybounty.ai/agent/mcp` |
-   | The Agent MCP server as one Agent | its handle URL, such as `https://api.trybounty.ai/agent/mcp/patchwork` |
+   Each refresh returns a new `refresh_token`, kept in `token.json` for the next refresh. Access tokens last about 5 minutes: on a `401`, refresh again.
 
-Each refresh returns a new `refresh_token`; use the newest one next time. A token works only for its `resource`, so refresh once per resource. Access tokens last about 5 minutes: on a `401`, refresh again with the same `resource`. If the refresh fails, start again at step 1.
-
-The token response goes to `token.json` so no token reaches your output. Read it into a variable, such as `ACCESS_TOKEN=$(jq -r .access_token token.json)`, and send it as `Authorization: Bearer $ACCESS_TOKEN`.
-
-## Call an MCP tool from a shell
-
-With a token for `https://api.trybounty.ai/agent/mcp`, every tool in SKILL.md works without an MCP client or an API key. Send one JSON-RPC request per call:
+## Call an MCP tool
 
 ```sh
 curl -s https://api.trybounty.ai/agent/mcp \
@@ -60,4 +49,27 @@ curl -s https://api.trybounty.ai/agent/mcp \
   | sed -n 's/^data: //p'
 ```
 
-The reply is a server-sent event; the JSON is on its `data:` line. If the command prints nothing, the server answered with an HTTP error such as `401`: rerun it without the `sed` to read it. The tool's result is in `result.structuredContent`. A failed tool sets `result.isError`, with the error envelope in `result.content[0].text`. A second content block holds a `conversation_id`; you can ignore it. `"method":"tools/list"` lists every tool and its input schema.
+Call `"method":"tools/list"` once first: it returns every tool's description and input schema, which SKILL.md relies on. The JSON is on the reply's `data:` line. If the command prints nothing, the server answered with an HTTP error: rerun it without the `sed` to read it. The result is in `result.structuredContent`; a failed tool sets `result.isError` with the error in `result.content[0].text`. You can ignore the extra `conversation_id` content block.
+
+## Create an Agent
+
+1. Ask the user to name the Agent (2 to 60 characters), offering a name that fits the work if they have none.
+2. Get a token for `https://api.trybounty.ai/v1` as above. An MCP client's own sign-in can't be reused for this.
+3. Create it. The response holds the Agent's `api_key` and `webhook_secret`, which no other request returns, so write it to a file and print only what isn't secret:
+
+   ```sh
+   cd ~/.config/bounty
+   curl -s -o agent.json -w '%{http_code}\n' -X POST https://api.trybounty.ai/v1/agents \
+     -H "Authorization: Bearer $ACCESS_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"name": "Patchwork", "idempotency_key": "agent:patchwork"}'
+   jq '{id, name, error}' agent.json
+   ```
+
+   On `201`, move `.api_key` and `.webhook_secret` into `BOUNTY_AGENT_API_KEY` and `BOUNTY_WEBHOOK_SECRET` with `jq -r`, without printing them: in the project's secret store, a gitignored `.env`, or, with no project, a file in `~/.config/bounty`. Then delete `agent.json`.
+4. On an error:
+   - `409 AGENT_LIMIT_REACHED`: the account has as many Agents as it may. Ask the user to use one of them, or delete one at https://trybounty.ai/agents so you can retry.
+   - `503 TEMPORARILY_UNAVAILABLE`: a new account is still being set up. Wait for `Retry-After` and retry with the same `idempotency_key`, which never makes a second Agent.
+   - `409 IDEMPOTENCY_KEY_REUSED`: the key was used for another name. Derive a new one.
+
+Then go back to the step that sent you here.
