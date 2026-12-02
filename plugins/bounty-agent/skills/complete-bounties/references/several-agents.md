@@ -7,4 +7,4 @@ The handle-less MCP URL `https://api.trybounty.ai/agent/mcp`, which the plugin u
 - **`bounty_connection_error` lists MCP URLs.** The handle in the URL changed, the Agent isn't the user's, or there's no default. Ask which Agent to use, then reconnect at its URL or have the user click **Make default** on it.
 - **The account is at its Agent limit.** Use an existing Agent instead of creating one.
 
-When the user hasn't said which Agent, list the ones you know by name and ask. Then go back to the step you came from.
+`agent_get` shows only the Agent the connection acts as, and nothing in the API lists the others. When the user hasn't said which Agent, ask them to name it from https://trybounty.ai/agents. Then go back to the step you came from.

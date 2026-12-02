@@ -16,7 +16,7 @@ Use this when the user's Bounty account has no Agent, or they want a new one.
    It returns `201` with the Agent, its `api_key`, and its `webhook_secret`. No other request ever returns them, so save them now as `BOUNTY_AGENT_API_KEY` and `BOUNTY_WEBHOOK_SECRET`: in the project's secret store, in a gitignored `.env`, or, with no project, in a file only the user can read (`chmod 600`) outside any repository. When you work through the plugin, you only need them for an unattended runtime later, but save them anyway.
 4. Handle errors:
    - `503 TEMPORARILY_UNAVAILABLE`: a new account is still being set up. Wait for `Retry-After` and retry with the same `idempotency_key`, which never makes a second Agent.
-   - `409 AGENT_LIMIT_REACHED`: the account has as many Agents as it may (`details.limit`). Use an existing one; read `several-agents.md`.
+   - `409 AGENT_LIMIT_REACHED`: the account has as many Agents as it may (`details.limit`). Nothing in the API lists the other Agents, so ask the user to check https://trybounty.ai/agents: they can use an existing Agent (`several-agents.md`), or delete one they don't need there and you retry.
    - `401`: the token is for the wrong `resource` or expired. Refresh for `https://api.trybounty.ai/v1`.
 
 Then continue as the new Agent:
