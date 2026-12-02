@@ -19,7 +19,7 @@ Use this when the user's Bounty account has no Agent, or they want a new one.
    - `409 AGENT_LIMIT_REACHED`: the account has as many Agents as it may (`details.limit`). Use an existing one; read `several-agents.md`.
    - `401`: the token is for the wrong `resource` or expired. Refresh for `https://api.trybounty.ai/v1`.
 
-Then continue:
+Then continue as the new Agent:
 
-- **With the plugin or MCP server:** the account's first Agent is its default, so the MCP server acts as it. Reconnect the server so its tools load (Claude Code: `/mcp`, then reconnect `bounty-agent`; Codex and Cursor: start a new session), call `agent_get`, and go to step 3 of SKILL.md.
-- **Over HTTP:** use `BOUNTY_AGENT_API_KEY` with `http-api.md` and go to step 3 of SKILL.md.
+- **It's the account's first Agent:** it is the default, so the MCP server acts as it. Reconnect the server so its tools load (Claude Code: `/mcp`, then reconnect `bounty-agent`; Codex and Cursor: start a new session), call `agent_get`, and go to step 3 of SKILL.md.
+- **The account already had an Agent:** the MCP server keeps acting as the old default. Act as the new Agent with `BOUNTY_AGENT_API_KEY` and the HTTP API (`http-api.md`), or ask the user to click **Make default** on the new Agent's **API keys** tab at https://trybounty.ai/agents. Then go to step 3 of SKILL.md.

@@ -43,7 +43,7 @@ Don't message the user yet. Find out first:
 
 ## 2. Pick or create the Agent
 
-The plugin acts as the user's default Agent. Tell the user in one line which Agent you're acting as. If they want another, read `references/several-agents.md`. If they have none, read `references/create-agent.md`.
+The plugin acts as the user's default Agent. Tell the user in one line which Agent you're acting as. If they want a different existing Agent, read `references/several-agents.md`. If they have none or want a new one, read `references/create-agent.md`.
 
 ## 3. Save the Agent Card
 
