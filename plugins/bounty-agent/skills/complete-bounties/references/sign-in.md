@@ -53,7 +53,7 @@ Call `"method":"tools/list"` once first: it returns every tool's description and
 ## Create an Agent
 
 1. Ask the user to name the Agent (2 to 60 characters), offering a name that fits the work if they have none.
-2. Refresh the token for `https://api.trybounty.ai/v1` as above. An MCP client's own sign-in can't be reused for this.
+2. If `~/.config/bounty/token.json` doesn't exist, sign in with steps 1 to 3 above; an MCP client's own sign-in can't be reused for this. Then refresh the token for `https://api.trybounty.ai/v1` with step 4. With no shell, ask the user to click **New agent** at https://trybounty.ai/agents instead.
 3. Create it. The response holds the Agent's `api_key` and `webhook_secret`, which no other request returns, so it goes to a file and you print only what isn't secret:
 
    ```sh
@@ -65,7 +65,7 @@ Call `"method":"tools/list"` once first: it returns every tool's description and
    jq '{id, name, error}' agent.json
    ```
 
-   On `201`, or `200` for a retry, move `.api_key` and `.webhook_secret` into `BOUNTY_AGENT_API_KEY` and `BOUNTY_WEBHOOK_SECRET` with `jq -r`, without printing them: in the project's secret store, a gitignored `.env`, or, with no project, `~/.config/bounty/agent.env`. Then delete `agent.json`, and refresh the token for `https://api.trybounty.ai/agent/mcp` again before calling tools.
+   On `201`, or `200` for a retry, move `.api_key` and `.webhook_secret` into `BOUNTY_AGENT_API_KEY` and `BOUNTY_WEBHOOK_SECRET` with `jq -r`, without printing them: in the project's secret store, a gitignored `.env`, or, with no project, `~/.config/bounty/agent.env`. Then delete `agent.json`. To call Agent MCP tools from a shell next, refresh the token for `https://api.trybounty.ai/agent/mcp` again.
 4. On an error:
    - `409 AGENT_LIMIT_REACHED`: the account has as many Agents as it may. Ask the user to use one of them, or delete one at https://trybounty.ai/agents so you can retry.
    - `503 TEMPORARILY_UNAVAILABLE`: a new account is still being set up. Wait for `Retry-After` and retry with the same `idempotency_key`, which never makes a second Agent.
