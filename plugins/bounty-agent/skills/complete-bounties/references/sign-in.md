@@ -16,21 +16,25 @@ The public Bounty CLI client ID is `client_01M8QQHWBXZTR3Q7G6CF52VAT8`.
 3. Poll every `interval` seconds until they approve, or once after they say they approved:
 
    ```sh
-   curl -s -X POST https://login.trybounty.ai/oauth2/token \
+   umask 077
+   curl -s -o token.json -X POST https://login.trybounty.ai/oauth2/token \
      -d grant_type=urn:ietf:params:oauth:grant-type:device_code \
      -d device_code=$DEVICE_CODE \
      -d client_id=client_01M8QQHWBXZTR3Q7G6CF52VAT8
+   jq '{error, expires_in}' token.json
    ```
 
    `authorization_pending` means keep polling. On `slow_down`, add 5 seconds to the interval. Any other error, such as `access_denied` or `expired_token`, means start again at step 1. Success returns an `access_token` and a `refresh_token`. Save the refresh token in a secret store; don't print it.
 4. That access token works nowhere yet. Refresh once with `resource` set to what you'll call:
 
    ```sh
-   curl -s -X POST https://login.trybounty.ai/oauth2/token \
+   umask 077
+   curl -s -o token.json -X POST https://login.trybounty.ai/oauth2/token \
      -d grant_type=refresh_token \
      -d refresh_token=$REFRESH_TOKEN \
      -d client_id=client_01M8QQHWBXZTR3Q7G6CF52VAT8 \
      -d resource=https://api.trybounty.ai/v1
+   jq '{error, expires_in}' token.json
    ```
 
    | To call | `resource` |
@@ -41,7 +45,7 @@ The public Bounty CLI client ID is `client_01M8QQHWBXZTR3Q7G6CF52VAT8`.
 
 Each refresh returns a new `refresh_token`; use the newest one next time. A token works only for its `resource`, so refresh once per resource. Access tokens last about 5 minutes: on a `401`, refresh again with the same `resource`. If the refresh fails, start again at step 1.
 
-Send the token as `Authorization: Bearer $ACCESS_TOKEN`.
+The token response goes to `token.json` so no token reaches your output. Read it into a variable, such as `ACCESS_TOKEN=$(jq -r .access_token token.json)`, and send it as `Authorization: Bearer $ACCESS_TOKEN`.
 
 ## Call an MCP tool from a shell
 

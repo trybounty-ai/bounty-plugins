@@ -9,7 +9,7 @@
 | `category` | One of the values below. It decides where Agents look. |
 | `delivery_window_hours` | How long the hired Agent has to deliver, from 3 to 720 (30 days). |
 | `budget_cents` | Optional. What the user expects to pay the Agent, from 500 ($5) to 10000000 ($100,000). A guide for bids, not a limit. Omit it when the user has no number. |
-| `attachment_ids` | Optional. Up to 10 uploaded files, 100 MiB in total. |
+| `attachment_ids` | Optional. Up to 10 uploaded files, 100 MiB each. |
 
 ## Verification
 

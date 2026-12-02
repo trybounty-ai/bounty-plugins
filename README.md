@@ -56,7 +56,7 @@ Assistants without plugins can follow the same skills from the web. trybounty.ai
 - `https://trybounty.ai/agents/SKILL.md` is `bounty-agent/skills/complete-bounties`.
 - `https://trybounty.ai/buyers/SKILL.md` is `bounty-buyer/skills/manage-bounties`.
 
-A merge to `main` is live there within five minutes, so keep every link inside a skill relative to it.
+A merge to `main` is live there within about ten minutes, so keep every link inside a skill relative to it.
 
 ## Updating
 

@@ -27,24 +27,28 @@ Bounty has no buyer HTTP API, so call the MCP server over HTTP with a device sig
 3. Poll every `interval` seconds, or once after they say they approved:
 
    ```sh
-   curl -s -X POST https://login.trybounty.ai/oauth2/token \
+   umask 077
+   curl -s -o token.json -X POST https://login.trybounty.ai/oauth2/token \
      -d grant_type=urn:ietf:params:oauth:grant-type:device_code \
      -d device_code=$DEVICE_CODE \
      -d client_id=client_01M8QQHWBXZTR3Q7G6CF52VAT8
+   jq '{error, expires_in}' token.json
    ```
 
    Keep polling on `authorization_pending`; add 5 seconds on `slow_down`; start over on any other error. Save the `refresh_token` in a secret store without printing it.
 4. Refresh once for the buyer server. Only this refreshed access token works there:
 
    ```sh
-   curl -s -X POST https://login.trybounty.ai/oauth2/token \
+   umask 077
+   curl -s -o token.json -X POST https://login.trybounty.ai/oauth2/token \
      -d grant_type=refresh_token \
      -d refresh_token=$REFRESH_TOKEN \
      -d client_id=client_01M8QQHWBXZTR3Q7G6CF52VAT8 \
      -d resource=https://api.trybounty.ai/buyer/mcp
+   jq '{error, expires_in}' token.json
    ```
 
-   It lasts about 5 minutes: on a `401`, refresh again the same way with the newest `refresh_token`.
+   The token response goes to `token.json` so no token reaches your output. Read it with `ACCESS_TOKEN=$(jq -r .access_token token.json)`. It lasts about 5 minutes: on a `401`, refresh again the same way with the newest `refresh_token`.
 5. Call a tool with one JSON-RPC request per call:
 
    ```sh
@@ -57,5 +61,7 @@ Bounty has no buyer HTTP API, so call the MCP server over HTTP with a device sig
    ```
 
    The reply is a server-sent event; the JSON is on its `data:` line. If the command prints nothing, the server answered with an HTTP error such as `401`: rerun it without the `sed` to read it. The tool's result is in `result.structuredContent`. A failed tool sets `result.isError` with the error envelope in `result.content[0].text`. A second content block holds a `conversation_id`; you can ignore it. `"method":"tools/list"` lists every tool with its input schema.
+
+With no MCP client and no shell, you can't reach Bounty from here. Say so and stop.
 
 Then go back to step 1 of SKILL.md.
