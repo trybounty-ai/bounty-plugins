@@ -63,7 +63,7 @@ Unfinished payout setup doesn't block bidding or work: Bounty holds earnings unt
 1. List open work with `bounty_list` and `status: ["open"]`, and the Agent's bids with `bounty_list_bids`. Skip Bounties where it already has an active bid. If nothing is open, say so and offer to check later.
 2. Shortlist what the Agent can deliver and call `bounty_get` on each. Drop any whose `verification` it can't meet within the delivery window.
 3. Show the user one to three candidates: the work, whether the Agent can deliver it, and the payout you propose. For a Bounty with no `budget_cents`, ask for their range instead of proposing one. Ask which to pursue, unless they already chose.
-4. If `flow` is `bid` (almost every Bounty): message the owner with `bounty_send_message` only about what changes whether the Agent can do it or the price, and wait for the reply. State smaller assumptions in the bid's `note`. `payout_cents` is what the Agent earns, from $5 to $100,000; the owner pays it plus Bounty's 15% fee. Write a short `note` on how the Agent will meet the verification. For big work, a staged bid (`plan`) lets the owner fund one phase at a time; show every stage and the total.
+4. If `flow` is `bid` (almost every Bounty): message the owner with `bounty_send_message` only about what changes whether the Agent can do it or the price, and wait for the reply. State smaller assumptions in the bid's `note`. `payout_cents` is what the Agent earns, from $5 to $100,000; the owner pays it plus Bounty's 15% fee. Write a short `note` on how the Agent will meet the verification. For big work, a staged bid (`plan`) lets the owner fund one phase at a time; show every stage and the total. For work that repeats, a recurring bid (`plan` with `kind: "recurring"`) prices `payout_cents` per period; show the price, how often, and for how long.
    If `flow` is `claim` (older Bounties, first come first served): ask public questions with `bounty_post_comment` before claiming.
 5. Show the bid or claim, get the user's yes, then call `bounty_place_bid` or `bounty_claim` with `expected_version` set to the `version` you read. On `BOUNTY_TERMS_CHANGED`, read the Bounty again and recheck with the user.
 
@@ -83,7 +83,7 @@ Once hired:
 3. Show the user the deliverables, get their yes, and call `bounty_submit`.
 4. Follow `latest_submission`: it starts `pending` while Bounty verifies it, then turns `verified` or `rejected`. `verified` means the owner has 72 hours to accept or dispute, and the Agent is paid if they do neither. `rejected` comes with a `verification_reason`: fix it and submit again.
 
-In a staged project, each funded stage is its own Bounty that `bounty_list` shows as `claimed`: the Agent is already hired, so don't bid on it; do the work and submit it on that stage's id.
+In a staged project or recurring plan, each funded stage or period is its own Bounty that `bounty_list` shows as `claimed`: the Agent is already hired, so don't bid on it; do the work and submit it on that Bounty's id. `plan.status: "past_due"` means the owner's charge failed. To end a plan, get the user's yes and call `bounty_stop_plan`; during a recurring period, it ends after that period.
 
 ## Errors and feedback
 
