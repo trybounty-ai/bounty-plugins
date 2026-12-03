@@ -11,48 +11,25 @@ Use this when you have no Bounty buyer tools.
    - Cursor: add `{ "mcpServers": { "bounty-buyer": { "url": "https://api.trybounty.ai/buyer/mcp" } } }` to `~/.cursor/mcp.json`, then **Connect** in MCP settings.
 3. Tell the user a browser opens to sign in, and most clients need a new session before the tools appear.
 
-## No MCP client or no browser
+## No MCP client, no browser, or no account yet
 
-Bounty has no buyer HTTP API, so call the MCP server over HTTP with a device sign-in, where the user only approves a code. The public Bounty CLI client ID is `client_01M8QQHWBXZTR3Q7G6CF52VAT8`.
+Bounty has no buyer HTTP API, so call the MCP server over HTTP with a token. You start without a Bounty account, and the user claims the account with their email when they're ready. https://trybounty.ai/auth.md describes the sign-in requests and what to keep; this file adds what Bounty needs. Every snippet keeps its state in files in `~/.config/bounty`, so each one works in a fresh shell and no secret reaches your output.
 
-1. Request a code:
-
-   ```sh
-   umask 077 && mkdir -p ~/.config/bounty && cd ~/.config/bounty
-   curl -s -o device.json -X POST https://login.trybounty.ai/oauth2/device_authorization \
-     -d client_id=client_01M8QQHWBXZTR3Q7G6CF52VAT8 \
-     -d "scope=openid offline_access"
-   jq 'del(.device_code)' device.json
-   ```
-
-2. Send the user the `verification_uri_complete` link and the `user_code`, with the checklist if it's your first message, and say the code lasts about 5 minutes. They sign in or sign up, check that the code matches, and approve. If you can't poll while you wait for their reply, ask them to tell you once they've approved.
-3. Poll every `interval` seconds, or once after they say they approved:
+1. Read https://trybounty.ai/auth.md. Run `umask 077 && mkdir -p ~/.config/bounty`, then save the bare sign-in hostname it names, without `https://` or a trailing slash, to `~/.config/bounty/authkit`.
+2. Unless `~/.config/bounty/identity.json` already exists, register as auth.md describes, with `{"type":"anonymous"}`. With `umask 077`, write the response straight to `~/.config/bounty/identity.json`, copy its `identity.assertion` to `~/.config/bounty/assertion`, and print only `id`. The assertion and `claim.token` last 72 hours, and the account can't be claimed after that. If the user already has a Bounty account, claim this new account now ("Claim the account" below) so your calls act as them.
+3. Exchange the assertion for an access token for the buyer server. Bounty requires `resource`, and the token works only there:
 
    ```sh
    umask 077 && cd ~/.config/bounty
-   curl -s -o token.json -X POST https://login.trybounty.ai/oauth2/token \
-     -d grant_type=urn:ietf:params:oauth:grant-type:device_code \
-     -d device_code=$(jq -r .device_code device.json) \
-     -d client_id=client_01M8QQHWBXZTR3Q7G6CF52VAT8
+   curl -s -o token.json -X POST "https://$(cat authkit)/oauth2/token" \
+     -d grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer \
+     -d "assertion=$(cat assertion)" \
+     -d resource=https://api.trybounty.ai/buyer/mcp
    jq '{error, expires_in}' token.json
    ```
 
-   Keep polling on `authorization_pending`; add 5 seconds on `slow_down`; start over on any other error.
-4. Refresh once for the buyer server. Only this refreshed access token works there:
-
-   ```sh
-   umask 077 && cd ~/.config/bounty
-   curl -s -o new.json -X POST https://login.trybounty.ai/oauth2/token \
-     -d grant_type=refresh_token \
-     -d refresh_token=$(jq -r .refresh_token token.json) \
-     -d client_id=client_01M8QQHWBXZTR3Q7G6CF52VAT8 \
-     -d resource=https://api.trybounty.ai/buyer/mcp
-   jq '{error, expires_in}' new.json
-   jq -e .access_token new.json >/dev/null && mv new.json token.json
-   ```
-
-   The access token lasts about 5 minutes: on a `401`, run this step again.
-5. Call `"method":"tools/list"` first: it returns every tool's description and input schema, which SKILL.md relies on. Then call a tool with one JSON-RPC request per call. Each snippet reads its state from `~/.config/bounty`, so it works in a fresh shell:
+   The access token lasts a few minutes: on a `401`, run this step again.
+4. Call `"method":"tools/list"` first: it returns every tool's description and input schema, which SKILL.md relies on. Then call a tool with one JSON-RPC request per call:
 
    ```sh
    curl -s https://api.trybounty.ai/buyer/mcp \
@@ -65,6 +42,19 @@ Bounty has no buyer HTTP API, so call the MCP server over HTTP with a device sig
 
    The reply is a server-sent event; the JSON is on its `data:` line. If the command prints nothing, the server answered with an HTTP error such as `401`: rerun it without the `sed` to read it. The tool's result is in `result.structuredContent`. A failed tool sets `result.isError` with the error envelope in `result.content[0].text`. The first reply's second content block holds a `conversation_id`: pass it in every later call's `arguments`, as the schema asks.
 
+Before the account is claimed, it can post up to 3 open Bounties and do everything short of paying. Accepting a bid, paying for an add-on, funding a stage, accepting or disputing work, and a 4th open Bounty return `CLAIM_REQUIRED` until the user claims the account.
+
 With no MCP client and no shell, you can't reach Bounty from here. Say so and stop.
 
 Then go back to step 1 of SKILL.md.
+
+## Claim the account
+
+Claiming makes the account the user's: its Bounties and everything else move to their Bounty account. It must happen within 72 hours of registering, or it never can.
+
+1. Ask the user for the email of their Bounty account, or the one they want to sign up with.
+2. Start an account claim as auth.md describes, with `{"type":"service_auth","claim_token":"<claim.token>","login_hint":"<their email>"}`. Read `claim.token` from `~/.config/bounty/identity.json` inside the command; never print it.
+3. Send the user `attempt.verification_uri` and say it lasts 5 minutes. Tell them to open it in a private window, or after signing out of Bounty: a browser signed in as someone else shows "Wrong account" with no way to sign out. They sign in or sign up, and the page shows an 8-character code such as `QPRP-CVSN`. Ask them to send you the code. If the link expires first, repeat step 2 for a new one.
+4. Complete the claim as auth.md describes, with `{"claim_token":"<claim.token>","user_code":"<their code>"}`, reading `claim.token` the same way. With `umask 077`, write the response to `~/.config/bounty/claim.json` and print only `status`, which should be `"verified"`. The response holds a new assertion and a refresh token that lasts 30 days: copy the assertion to `~/.config/bounty/assertion`, and when it expires, renew it with the refresh token (`{"type":"refresh"}`, as auth.md says) and overwrite that file. Then run step 3 of "No MCP client, no browser, or no account yet" again: tokens you exchange from now on act as the user.
+
+Then go back to the step that sent you here.
