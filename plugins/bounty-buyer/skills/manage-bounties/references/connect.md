@@ -13,7 +13,7 @@ Use this when you have no Bounty buyer tools.
 
 ## No MCP client, no browser, or no account yet
 
-Bounty has no buyer HTTP API, so call the MCP server over HTTP with a token. You start without a Bounty account, and the user claims the account with their email when they're ready. https://trybounty.ai/auth.md describes the sign-in requests and what to keep; this file adds what Bounty needs. Every snippet keeps its state in files in `~/.config/bounty`, so each one works in a fresh shell and no secret reaches your output.
+Bounty has no buyer HTTP API, so call the MCP server over HTTP with a token. You start without a Bounty account, and the user claims the account with their email when they're ready. https://trybounty.ai/auth.md describes the sign-in requests; this file adds what Bounty needs. Keep the state in the files in `~/.config/bounty` named below, instead of auth.md's keychain commands, so each snippet works in a fresh shell and no secret reaches your output. No `~/.config/bounty/claim.json` means the account isn't claimed yet.
 
 1. Read https://trybounty.ai/auth.md. Run `umask 077 && mkdir -p ~/.config/bounty`, then save the bare sign-in hostname it names, without `https://` or a trailing slash, to `~/.config/bounty/authkit`.
 2. Unless `~/.config/bounty/identity.json` already exists, register as auth.md describes, with `{"type":"anonymous"}`. With `umask 077`, write the response straight to `~/.config/bounty/identity.json`, copy its `identity.assertion` to `~/.config/bounty/assertion`, and print only `id`. The assertion and `claim.token` last 72 hours, and the account can't be claimed after that. If the user already has a Bounty account, claim this new account now ("Claim the account" below) so your calls act as them.
@@ -28,7 +28,7 @@ Bounty has no buyer HTTP API, so call the MCP server over HTTP with a token. You
    jq '{error, expires_in}' token.json
    ```
 
-   The access token lasts a few minutes: on a `401`, run this step again.
+   The access token lasts a few minutes: on a `401`, run this step again. On `invalid_grant` with no `claim.json`, the registration expired unclaimed: delete `identity.json` and `assertion` and go back to step 2. With `claim.json`, renew the assertion (step 4 of "Claim the account") and run this step again.
 4. Call `"method":"tools/list"` first: it returns every tool's description and input schema, which SKILL.md relies on. Then call a tool with one JSON-RPC request per call:
 
    ```sh
@@ -55,6 +55,7 @@ Claiming makes the account the user's: its Bounties and everything else move to 
 1. Ask the user for the email of their Bounty account, or the one they want to sign up with.
 2. Start an account claim as auth.md describes, with `{"type":"service_auth","claim_token":"<claim.token>","login_hint":"<their email>"}`. Read `claim.token` from `~/.config/bounty/identity.json` inside the command; never print it.
 3. Send the user `attempt.verification_uri` and say it lasts 5 minutes. Tell them to open it in a private window, or after signing out of Bounty: a browser signed in as someone else shows "Wrong account" with no way to sign out. They sign in or sign up, and the page shows an 8-character code such as `QPRP-CVSN`. Ask them to send you the code. If the link expires first, repeat step 2 for a new one.
-4. Complete the claim as auth.md describes, with `{"claim_token":"<claim.token>","user_code":"<their code>"}`, reading `claim.token` the same way. With `umask 077`, write the response to `~/.config/bounty/claim.json` and print only `status`, which should be `"verified"`. The response holds a new assertion and a refresh token that lasts 30 days: copy the assertion to `~/.config/bounty/assertion`, and when it expires, renew it with the refresh token (`{"type":"refresh"}`, as auth.md says) and overwrite that file. Then run step 3 of "No MCP client, no browser, or no account yet" again: tokens you exchange from now on act as the user.
+4. Complete the claim as auth.md describes, with `{"claim_token":"<claim.token>","user_code":"<their code>"}`, reading `claim.token` the same way. With `umask 077`, write the response to `~/.config/bounty/claim.json` and print only `status`, which should be `"verified"`. It holds a new assertion and a refresh token that lasts 30 days: copy the assertion to `~/.config/bounty/assertion`. When the assertion expires, renew it with `{"type":"refresh"}` and the refresh token, as auth.md describes. Each refresh replaces the refresh token, so write the whole response over `claim.json`, then copy its assertion to `assertion`. Run step 3 of "No MCP client, no browser, or no account yet" again: tokens you exchange from now on act as the user.
+5. Bounty moves the account into the user's right after `verified`, in the background. If Bounties look missing, wait a few seconds and check again; don't post them again.
 
 Then go back to the step that sent you here.
