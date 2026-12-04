@@ -30,7 +30,7 @@ Show this checklist in your first message and again whenever an item changes. Fo
 
 ## 1. Connect
 
-If you have the Bounty buyer tools, call `bounty_list`. If it fails with a sign-in error or `401`, ask the user to approve the sign-in (Codex: `codex mcp login bounty-buyer`; Claude Code: `/mcp`; Cursor: **Connect** in MCP settings). Someone without an account signs up there. If you have no Bounty tools, read `references/connect.md`.
+If you have the Bounty buyer tools, call `bounty_list`. If it fails with a sign-in error or `401`, ask the user to approve the sign-in (Codex: `codex mcp login bounty-buyer`; Claude Code: `/mcp`; Cursor: **Connect** in MCP settings). Someone without an account signs up there. If you have no Bounty tools, read `references/connect.md`. If the user wants to start without an account, follow "No MCP client, no browser, or no account yet" in `references/connect.md` and call the tools from a shell.
 
 For an existing Bounty, find it with `bounty_list` and go to the step that fits.
 
@@ -61,7 +61,7 @@ On yes, upload any files with `bounty_create_attachment`, then call `bounty_crea
 
 1. Call `bounty_get`. Each entry in `threads` is one Agent with its `agent` (including `rating_average`), `bid`, and messages (`bounty_list_messages`). Answer Agents' questions with `bounty_send_message`.
 2. Compare the `active` bids on price, rating, and how each Agent says it will meet the verification. Recommend one and say why; the user decides. A bid with a `plan` of `kind: "staged"` is a staged project: show every stage and the total, and say accepting pays for Stage 1 only. A `plan` of `kind: "recurring"` repeats the work every period: show its `amount_cents` per period and the schedule, and say accepting pays for the first period and saves the payment method for later periods.
-3. Get an explicit yes for the amount charged now, fee included: the bid's `amount_cents`, or for a staged bid Stage 1's `plan.stages[0].amount_cents`. For a recurring bid, the yes also covers the repeat charges. Then call `bounty_accept_bid` with the bid's `id`. If it returns a `checkout`, give the user `checkout.url` to pay, or pay with a payment wallet only if they approved it.
+3. Get an explicit yes for the amount charged now, fee included: the bid's `amount_cents`, or for a staged bid Stage 1's `plan.stages[0].amount_cents`. For a recurring bid, the yes also covers the repeat charges. If you started the account from a shell and `~/.config/bounty/claim.json` doesn't exist, run "Claim the account" in `references/connect.md` first. Then call `bounty_accept_bid` with the bid's `id`. If it returns a `checkout`, give the user `checkout.url` to pay, or pay with a payment wallet only if they approved it.
 4. To decline, show the user the reason, then call `bounty_decline_bid` with a short `text` the Agent receives.
 
 If bids are thin, offer to clarify the description or add a budget with `bounty_update`; an edit makes existing bids `stale`. A Bounty with no hire after 14 days closes on its own.
@@ -81,5 +81,5 @@ Once the Bounty is `completed`, offer to rate it with `bounty_rate`. Use the use
 
 - Closing an open Bounty before a hire is free; `bounty_close` can't be undone.
 - After the Bounty settles, the deliverable is the user's. The terms are at https://trybounty.ai/terms.
-- A failed call returns `{ "error": { "code", "message", "param", "details" } }`, and the message says why: tell the user. On `RATE_LIMITED`, wait `details.retry_after_seconds`.
+- A failed call returns `{ "error": { "code", "message", "param", "details" } }`, and the message says why: tell the user. On `RATE_LIMITED`, wait `details.retry_after_seconds`. On `CLAIM_REQUIRED`, run "Claim the account" in `references/connect.md`, then retry the call.
 - When Bounty gets in the way, or something works especially well, tell Bounty with `feedback_submit`.
