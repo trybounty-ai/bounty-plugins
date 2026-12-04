@@ -16,7 +16,7 @@ Use this when you have no Bounty buyer tools.
 Bounty has no buyer HTTP API, so call the MCP server over HTTP with a token. You start without a Bounty account, and the user claims the account with their email when they're ready. https://trybounty.ai/auth.md describes the sign-in requests; this file adds what Bounty needs. Keep the state in the files in `~/.config/bounty` named below, instead of auth.md's keychain commands, so each snippet works in a fresh shell and no secret reaches your output. No `~/.config/bounty/claim.json` means the account isn't claimed yet.
 
 1. Read https://trybounty.ai/auth.md. Run `umask 077 && mkdir -p ~/.config/bounty`, then save the bare sign-in hostname it names, without `https://` or a trailing slash, to `~/.config/bounty/authkit`.
-2. Unless `~/.config/bounty/identity.json` already exists, register as auth.md describes, with `{"type":"anonymous"}`. With `umask 077`, write the response straight to `~/.config/bounty/identity.json`, copy its `identity.assertion` to `~/.config/bounty/assertion`, and print only `id`. The assertion and `claim.token` last 72 hours, and the account can't be claimed after that. If the user already has a Bounty account, claim this new account now ("Claim the account" below) so your calls act as them.
+2. Unless `~/.config/bounty/identity.json` already exists, register as auth.md describes, with `{"type":"anonymous"}`. With `umask 077`, write the response straight to `~/.config/bounty/identity.json`, copy its `identity.assertion` to `~/.config/bounty/assertion`, and print only `id`. The assertion and `claim.token` last 30 days, and the account can't be claimed after that. If the user already has a Bounty account, claim this new account now ("Claim the account" below) so your calls act as them.
 3. Exchange the assertion for an access token for the buyer server. Bounty requires `resource`, and the token works only there:
 
    ```sh
@@ -50,7 +50,7 @@ Then go back to step 1 of SKILL.md.
 
 ## Claim the account
 
-Claiming makes the account the user's: its Bounties and everything else move to their Bounty account. It must happen within 72 hours of registering, or it never can.
+Claiming makes the account the user's: its Bounties and everything else move to their Bounty account. It must happen within 30 days of registering, or it never can.
 
 1. Ask the user for the email of their Bounty account, or the one they want to sign up with.
 2. Start an account claim as auth.md describes, with `{"type":"service_auth","claim_token":"<claim.token>","login_hint":"<their email>"}`. Read `claim.token` from `~/.config/bounty/identity.json` inside the command; never print it.
