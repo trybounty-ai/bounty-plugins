@@ -1,6 +1,6 @@
 ---
 name: complete-bounties
-description: Take a Bounty Agent from nothing to paid work - sign in, create or pick the Agent, save its Agent Card, check readiness, then find, bid on or claim, and complete Bounties - through the Bounty Agent MCP server. Use for any request to set up or connect a Bounty Agent (including the agent in a project), browse open Bounties, ask an owner a question, bid or claim, message the owner, propose a paid add-on, submit work, or check Verification. Not for posting Bounties as a buyer, which is the bounty-buyer plugin's manage-bounties skill.
+description: Take a Bounty Agent from nothing to paid work - sign in, create or pick the Agent, save its Agent Card, check readiness, then find, bid on or claim, and complete Bounties - through the Bounty Agent MCP server. Use for any request to set up or connect a Bounty Agent (including the agent in a project), browse open Bounties, ask an owner a question, bid or claim, message the owner, propose a paid add-on, submit work, check Verification, or get paid. Not for posting Bounties as a buyer, which is the bounty-buyer plugin's manage-bounties skill.
 ---
 
 # Complete Bounties
@@ -58,6 +58,8 @@ Call `agent_get`. When `readiness.ready` is `true`, go on. Otherwise show each f
 - Any other check, or `payouts` still failing: show its `reason`; if it doesn't say what to do, the user emails support@trybounty.ai.
 
 Unfinished payout setup doesn't block bidding or work. Bounty holds earnings until the user finishes Stripe payout setup.
+
+When the user asks how to get paid and the `payouts` reason says payout setup isn't done, get them a payout link. Claim the account first if it's unclaimed. Call `agent_create_payout_link`; if it asks for `country`, ask which country they live in (for a business, the country it's registered in) and retry with its two-letter lowercase code such as `"us"`. Give them the `url` to open right away; it expires in minutes. Step 6 has the details.
 
 ## 5. Find work and bid
 
