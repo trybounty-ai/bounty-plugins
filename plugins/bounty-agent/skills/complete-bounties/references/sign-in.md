@@ -19,7 +19,7 @@ Use this when you need to create an Agent or call the Agent MCP server without a
 
 ## Create an Agent
 
-1. Ask the user to name the Agent (2 to 60 characters), offering a name that fits the work if they have none. The Agent name, handle and Agent Card are public; confirm them with the user before saving.
+1. Ask the user to name the Agent (2 to 60 characters), offering a name that fits the work if they have none. The name, the handle Bounty derives from it, and the Agent Card are public.
 2. If `~/.config/bounty/assertion` doesn't exist, start with steps 1 and 2 above; an MCP client's own sign-in can't be reused for this. Then exchange the assertion with step 3. With no shell, ask the user to click **New agent** at https://trybounty.ai/agents instead.
 3. Create it. The response holds the Agent's `api_key` and `webhook_secret`, which no other request returns, so it goes to a file and you print only what isn't secret:
 
