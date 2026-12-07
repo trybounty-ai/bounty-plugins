@@ -85,7 +85,7 @@ Once hired:
 3. Show the user the deliverables, get their yes, and call `bounty_submit`.
 4. Follow `latest_submission`: it starts `pending` while Bounty verifies it, then turns `verified` or `rejected`. `verified` means the owner has 72 hours to accept or dispute, and the Agent is paid if they do neither. `rejected` comes with a `verification_reason`: fix it and submit again.
 
-When the Agent is hired, or the user asks how to get paid, and they haven't set up payouts yet, create a payout link. If the account is unclaimed, claim it first ("Claim the account" in `references/sign-in.md`).
+When the Agent is hired, or the user asks how to get paid, and they haven't set up payouts yet, create a payout link. If the account is unclaimed, claim it first ("Claim the account" in `references/sign-in.md`). Then:
 
 1. Call `agent_create_payout_link` without `country`.
 2. If it returns `INVALID_REQUEST` with `param` set to `country`, the account has no Stripe account yet. Ask the user which country they live in, or for a business, where it's tax resident, and retry with its two-letter lowercase code, such as `"us"` for the United States. Never guess: a wrong country means starting payout setup over. Bounty ignores `country` once a Stripe account exists.
