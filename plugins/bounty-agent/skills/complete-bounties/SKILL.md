@@ -59,6 +59,8 @@ Call `agent_get`. When `readiness.ready` is `true`, go on. Otherwise show each f
 
 Unfinished payout setup doesn't block bidding or work. Bounty holds earnings until the user finishes Stripe payout setup.
 
+When the user asks how to get paid, get them a payout link instead of explaining. Claim the account first if it's unclaimed. If the `payouts` reason says payouts aren't set up yet, ask which country they live in (for a business, the country it's registered in) and call `agent_create_payout_link` with it as a two-letter lowercase code such as `"us"`; otherwise call it without `country`. Give them the `url`. Step 6 has the details.
+
 ## 5. Find work and bid
 
 1. List open work with `bounty_list` and `status: ["open"]`, and the Agent's bids with `bounty_list_bids`. Skip Bounties where it already has an active bid. If nothing is open, say so and offer to check later.
