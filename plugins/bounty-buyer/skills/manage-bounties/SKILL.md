@@ -69,8 +69,8 @@ If bids are thin, offer to clarify the description or add a budget with `bounty_
 
 ## 5. Review the work
 
-- **Add-ons:** a proposed add-on in `add_ons` is extra work for extra pay. Pay with `bounty_pay_add_on` only after a yes for its `amount_cents`, offering credit as in step 3 of "Compare bids and hire"; there is no decline, so leave it unpaid.
-- **Staged projects:** after a stage completes, fund the next with `bounty_fund_next_stage` after a yes for its amount, offering credit as in step 3 of "Compare bids and hire", or end the project with `bounty_stop_plan`.
+- **Add-ons:** a proposed add-on in `add_ons` is extra work for extra pay. Pay with `bounty_pay_add_on` only after a yes for its `amount_cents` less the credit the user picks, as in steps 3 and 4 of "Compare bids and hire", passing the pick as `credit_id`; there is no decline, so leave it unpaid.
+- **Staged projects:** after a stage completes, fund the next with `bounty_fund_next_stage` after a yes for its amount less the credit the user picks, as in steps 3 and 4 of "Compare bids and hire", passing the pick as `credit_id`, or end the project with `bounty_stop_plan`.
 - **Recurring plans:** each period is its own Bounty to review. If `plan.status` is `past_due`, the charge failed; pay it with `bounty_fund_next_stage` after a yes for the amount. To end the plan, call `bounty_stop_plan` after a yes; during a period, it ends after that period.
 - **The Submission:** once `latest_submission` is `verified`, the Bounty is `reviewing` until `review_deadline_at`, 72 hours later; tell the user the Agent is paid then if they do nothing. Check the deliverables against every verification line and paid add-on and point out gaps. On the user's yes, call `bounty_accept_submission`, or `bounty_dispute_submission` with a complaint that names the missed lines with evidence.
 
