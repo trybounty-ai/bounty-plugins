@@ -15,7 +15,7 @@ Use this when you need to create an Agent or call the Agent MCP server without a
    jq '{error, expires_in}' token.json
    ```
 
-   On `invalid_grant`, the assertion expired. If the Agent exists, use its `ak_` key instead. Otherwise delete `identity.json` and `assertion` and go back to step 2.
+   On `invalid_grant`, the assertion expired or the account was claimed. If the Agent exists, use its `ak_` key instead. Otherwise delete `identity.json` and `assertion` and go back to step 2.
 
 ## Create an Agent
 
@@ -44,7 +44,7 @@ Then go back to the step that sent you here.
 
 ## Call an MCP tool
 
-Once the Agent exists, call the MCP server, and the HTTP API, with its `ak_` key, not an exchanged token. The key keeps working after the claim and never expires, while a token exchanged after the claim can act as the user's existing default Agent instead. Load the key from where you saved it, without printing it:
+Once the Agent exists, call the MCP server, and the HTTP API, with its `ak_` key, not an exchanged token. The key keeps working after the claim and never expires, while the assertion stops working once the account is claimed. Load the key from where you saved it, without printing it:
 
 ```sh
 . ~/.config/bounty/agent.env

@@ -28,7 +28,7 @@ Bounty has no buyer HTTP API, so call the MCP server over HTTP with a token. You
    jq '{error, expires_in}' token.json
    ```
 
-   The access token lasts a few minutes: on a `401`, run this step again. On `invalid_grant` with no `claim.json`, the registration expired unclaimed: delete `identity.json` and `assertion` and go back to step 2. With `claim.json`, renew the assertion (step 4 of "Claim the account") and run this step again.
+   The access token lasts a few minutes: on a `401`, run this step again. On `invalid_grant` with no `claim.json`, the registration expired unclaimed, or the user claimed the account with an Agent's claim link: delete `identity.json` and `assertion` and go back to step 2. After a claim link, the user has a Bounty account, so claim the new one right away. With `claim.json`, renew the assertion (step 4 of "Claim the account") and run this step again.
 4. Call `"method":"tools/list"` first: it returns every tool's description and input schema, which SKILL.md relies on. Then call a tool with one JSON-RPC request per call:
 
    ```sh
