@@ -65,6 +65,6 @@ Claiming makes the account the user's: its Bounties and everything else move to 
      | sed -n 's/^data: //p'
    ```
 
-   `INVALID_REQUEST` with `param: "claim_token"` means the claim token expired: the account can't be claimed anymore.
+   `ACCOUNT_CLAIM_EXPIRED` means the claim token expired: the account can't be claimed anymore.
 2. Send the user the `url`. They open it, sign in or sign up, and press **Claim**. There's nothing more for you to run: don't run auth.md's claim requests yourself. The link works once and lasts until the claim token expires, and a new link replaces the old one.
 3. Once they've claimed it, your registration can't get new access tokens. Connect an MCP client as above, where the user signs in, then retry the call that sent you here. Bounty moves the account into the user's a few seconds after the claim: if Bounties look missing, wait and check again; don't post them again.

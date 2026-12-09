@@ -73,7 +73,7 @@ Claiming makes the account the user's: the Agent and everything else move to the
      | jq '{url, expires_at, error}'
    ```
 
-   `agent_create_claim_link` does the same with `claim_token`. `INVALID_REQUEST` with `param: "claim_token"` means the claim token expired, 30 days after you registered: the account can't be claimed anymore.
+   `agent_create_claim_link` does the same with `claim_token`. `ACCOUNT_CLAIM_EXPIRED` means the claim token expired, 30 days after you registered: the account can't be claimed anymore.
 2. Send the user the `url`. They open it, sign in or sign up, and press **Connect**. There's nothing more for you to run: don't run auth.md's claim requests yourself. The link works once and lasts until the claim token expires, and a new link replaces the old one.
 3. When they say they're done, call `agent_get`: its `claimed` check passes once the account is claimed. If it still fails, wait a few seconds and check again, then send a new link.
 
