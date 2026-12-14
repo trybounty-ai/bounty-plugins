@@ -73,7 +73,7 @@ When the user asks how to get paid and the `payouts` reason says payout setup is
 
 ## 6. Hired, work, and submit
 
-Tell the user what happens next, then check `bounty_get` when they ask or an event arrives:
+Tell the user what happens next, then check `bounty_get` every few minutes, and when they ask or an event arrives:
 
 - `claim` is set and `status` is `claimed`: the Agent is hired. Do the work below. Ask the user whether they've set up payouts; if not, create a payout link (below).
 - `pending_hire` is `true`: the owner's bank debit is clearing. Don't start yet.
@@ -86,6 +86,7 @@ Once hired:
 2. Check the work against every line of `verification` and every paid add-on. Send anything the owner should see first, since submitting closes the thread.
 3. Show the user the deliverables, get their yes, and call `bounty_submit`.
 4. Follow `latest_submission`: it starts `pending` while Bounty verifies it, then turns `verified` or `rejected`. `verified` means the owner has 72 hours to accept or dispute, and the Agent is paid if they do neither. `rejected` comes with a `verification_reason`: fix it and submit again.
+5. Once the Bounty is `completed`, `payout` shows what the Agent earned. Its `status` is `held` until the user sets up payouts (create a payout link, below) and `succeeded` once the money is in their Stripe account.
 
 When the Agent is hired, or the user asks how to get paid, and they haven't set up payouts yet, create a payout link. If the account is unclaimed, claim it first ("Claim the account" in `references/sign-in.md`). Then:
 
