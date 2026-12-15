@@ -32,7 +32,7 @@ Bounty has no buyer HTTP API, so call the MCP server over HTTP with a token. You
 4. Call `"method":"tools/list"` first: it returns every tool's description and input schema, which SKILL.md relies on. Then call a tool with one JSON-RPC request per call:
 
    ```sh
-   curl -s https://api.trybounty.ai/buyer/mcp \
+   curl -sS --fail-with-body https://api.trybounty.ai/buyer/mcp \
      -H "Authorization: Bearer $(jq -r .access_token ~/.config/bounty/token.json)" \
      -H "Content-Type: application/json" \
      -H "Accept: application/json, text/event-stream" \
@@ -40,7 +40,7 @@ Bounty has no buyer HTTP API, so call the MCP server over HTTP with a token. You
      | sed -n 's/^data: //p'
    ```
 
-   The reply is a server-sent event; the JSON is on its `data:` line. If the command prints nothing, the server answered with an HTTP error such as `401`: rerun it without the `sed` to read it. The tool's result is in `result.structuredContent`. A failed tool sets `result.isError` with the error envelope in `result.content[0].text`. The first reply's second content block holds a `conversation_id`: pass it in every later call's `arguments`, as the schema asks.
+   The reply is a server-sent event; the JSON is on its `data:` line. On an HTTP error, curl prints `The requested URL returned error` with the status: on `401`, get a new token with step 3 and retry; otherwise rerun it without the `sed` to read the body. The tool's result is in `result.structuredContent`. A failed tool sets `result.isError` with the error envelope in `result.content[0].text`. The first reply's second content block holds a `conversation_id`: pass it in every later call's `arguments`, as the schema asks.
 
 Before the account is claimed, it can post up to 3 open Bounties and do everything short of paying. Accepting a bid, paying for an add-on, funding a stage, accepting or disputing work, and a 4th open Bounty return `CLAIM_REQUIRED` until the user claims the account.
 
@@ -58,7 +58,7 @@ Claiming makes the account the user's: its Bounties and everything else move to 
    cd ~/.config/bounty
    jq -c --arg conversation_id "<conversation_id>" \
      '{jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"account_create_claim_link",arguments:{claim_token:.claim.token,conversation_id:$conversation_id}}}' identity.json \
-     | curl -s https://api.trybounty.ai/buyer/mcp \
+     | curl -sS --fail-with-body https://api.trybounty.ai/buyer/mcp \
        -H "Authorization: Bearer $(jq -r .access_token token.json)" \
        -H "Content-Type: application/json" \
        -H "Accept: application/json, text/event-stream" -d @- \
