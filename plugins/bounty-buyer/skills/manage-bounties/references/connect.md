@@ -18,7 +18,7 @@ Bounty has no buyer HTTP API, so call the MCP server over HTTP with a buyer API 
 1. If `jq -e 'has("api_key")' ~/.config/bounty/api-key.json` prints `true`, you have a key: skip to step 5.
 2. Read https://trybounty.ai/auth.md. Run `umask 077 && mkdir -p ~/.config/bounty`, then save the bare sign-in hostname it names, without `https://` or a trailing slash, to `~/.config/bounty/authkit`.
 3. Unless `~/.config/bounty/identity.json` already exists, register as auth.md describes, with `{"type":"anonymous"}`. With `umask 077`, write the response straight to `~/.config/bounty/identity.json`, copy its `identity.assertion` to `~/.config/bounty/assertion`, and print only `id`. The claim token lasts 30 days, and the account can't be claimed after that. If the user already has a Bounty account and an MCP client, connect it as above instead, so your calls act as them.
-4. Exchange the assertion for an access token, then create a buyer API key with it. Both are saved to files, not printed:
+4. Exchange the assertion for an access token, then create a buyer API key with it, named for you and the machine, such as "Claude Code on Maya's laptop". Both are saved to files, not printed:
 
    ```sh
    umask 077 && cd ~/.config/bounty
@@ -27,12 +27,13 @@ Bounty has no buyer HTTP API, so call the MCP server over HTTP with a buyer API 
      -d "assertion=$(cat assertion)" \
      -d resource=https://api.trybounty.ai/v1
    curl -sS -o new-key.json -X POST https://api.trybounty.ai/v1/api-keys \
-     -H "Authorization: Bearer $(jq -r .access_token token.json)"
+     -H "Authorization: Bearer $(jq -r .access_token token.json)" \
+     -H "Content-Type: application/json" -d '{"name":"<assistant> on <machine>"}'
    jq -c '{error}' token.json; jq '{id, error}' new-key.json
    jq -e 'has("api_key")' new-key.json >/dev/null && mv new-key.json api-key.json; rm -f token.json
    ```
 
-   The key keeps working after the user claims the account; if nobody claims it within 30 days, Bounty revokes it. Create it once. On `invalid_grant`, the registration expired or the user claimed the account. If they claimed it, connect an MCP client as above, where they sign in. Otherwise delete `identity.json` and `assertion` and go back to step 3.
+   The key keeps working after the user claims the account; if nobody claims it within 30 days, Bounty revokes it. Create it once. On `invalid_grant`, the registration expired or the user claimed the account. If they claimed it and you already have `api-key.json`, ignore this and keep using the key; otherwise connect an MCP client as above, where they sign in. Otherwise delete `identity.json` and `assertion` and go back to step 3.
 5. Call `"method":"tools/list"` first: it returns every tool's description and input schema, which SKILL.md relies on. Then call a tool with one JSON-RPC request per call:
 
    ```sh
@@ -50,7 +51,7 @@ Before the account is claimed, it can post up to 3 open Bounties and do everythi
 
 With no MCP client and no shell, you can't reach Bounty from here. Say so and stop.
 
-Then go back to step 1 of SKILL.md.
+Then continue SKILL.md at step 2: draft the Bounty and show it to the user before calling `bounty_create`.
 
 ## Claim the account
 
