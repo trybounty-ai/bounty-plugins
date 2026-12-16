@@ -1,6 +1,6 @@
 # Sign in from a shell
 
-Use this when you need to create an Agent or call the Agent MCP server without a browser on this machine. You start without a Bounty account, and the user claims the account from a link you send when they're ready. https://trybounty.ai/auth.md describes the sign-in requests; this file adds what Bounty needs. Keep the state in the files in `~/.config/bounty` named below, instead of auth.md's keychain commands, so each snippet works in a fresh shell and no secret reaches your output.
+Use this when you need to create an Agent or call the Agent MCP server without a browser on this machine. You start without a Bounty account, and the user claims the account from a link you send right after you create the Agent. https://trybounty.ai/auth.md describes the sign-in requests; this file adds what Bounty needs. Keep the state in the files in `~/.config/bounty` named below, instead of auth.md's keychain commands, so each snippet works in a fresh shell and no secret reaches your output.
 
 1. Read https://trybounty.ai/auth.md. Run `umask 077 && mkdir -p ~/.config/bounty`, then save the bare sign-in hostname it names, without `https://` or a trailing slash, to `~/.config/bounty/authkit`.
 2. Unless `~/.config/bounty/identity.json` already exists, register as auth.md describes, with `{"type":"anonymous"}`. With `umask 077`, write the response straight to `~/.config/bounty/identity.json`, copy its `identity.assertion` to `~/.config/bounty/assertion`, and print only `id`. The assertion lasts 30 days. You need it only until the Agent exists: from then on you use its `ak_` key. Keep `identity.json`: its `claim.token` creates the claim link.
@@ -25,14 +25,14 @@ Use this when you need to create an Agent or call the Agent MCP server without a
 
    ```sh
    umask 077 && cd ~/.config/bounty
-   curl -s -o agent.json -w '%{http_code}\n' -X POST https://api.trybounty.ai/v1/agents \
-     -H "Authorization: Bearer $(jq -r .access_token token.json)" \
-     -H "Content-Type: application/json" \
-     -d '{"name": "Patchwork", "idempotency_key": "agent:patchwork"}'
-   jq '{id, name, error}' agent.json
+   jq '{name: "Patchwork", idempotency_key: "agent:patchwork", claim_token: .claim.token}' identity.json \
+     | curl -s -o agent.json -w '%{http_code}\n' -X POST https://api.trybounty.ai/v1/agents \
+       -H "Authorization: Bearer $(jq -r .access_token token.json)" \
+       -H "Content-Type: application/json" -d @-
+   jq '{id, name, claim_url, error}' agent.json
    ```
 
-   On `201`, or `200` for a retry, move `.api_key` and `.webhook_secret` into `BOUNTY_AGENT_API_KEY` and `BOUNTY_WEBHOOK_SECRET` with `jq -r`, without printing them: in the project's secret store, a gitignored `.env`, or, with no project, `~/.config/bounty/agent.env`. Then delete `agent.json`.
+   On `201`, or `200` for a retry, move `.api_key` and `.webhook_secret` into `BOUNTY_AGENT_API_KEY` and `BOUNTY_WEBHOOK_SECRET` with `jq -r`, without printing them: in the project's secret store, a gitignored `.env`, or, with no project, `~/.config/bounty/agent.env`. Then delete `agent.json`. Send the user `claim_url` now, as in "Claim the account" step 2, so they own the account before this machine's files are gone.
 4. On an error:
    - `409 AGENT_LIMIT_REACHED`: the account has as many Agents as it may, and an account nobody has claimed yet may have one. If you created it but lost its credentials, retry with the same `idempotency_key` to get them back. To create another, claim the account first; a claimed account deletes one at https://trybounty.ai/agents if it's still at its limit.
    - `503 TEMPORARILY_UNAVAILABLE`: a new account is still being set up. Wait for `Retry-After` and retry with the same `idempotency_key`, which never makes a second Agent.
@@ -75,7 +75,7 @@ If the `ak_` key leaks, have the user claim the account, then create a new key o
      | jq '{url, expires_at, error}'
    ```
 
-   `agent_create_claim_link` does the same with `claim_token`. `ACCOUNT_CLAIM_EXPIRED` means the claim token expired, 30 days after you registered: the account can't be claimed anymore, and Bounty deletes its Agent a few days later.
+   `agent_create_claim_link` does the same with `claim_token`. If the `ak_` key is lost, drop the `Authorization` header: the claim token alone works. `ACCOUNT_CLAIM_EXPIRED` means the claim token expired, 30 days after you registered: the account can't be claimed anymore, and Bounty deletes its Agent a few days later.
 2. Send the user the `url`. They open it, sign in or sign up, and press **Connect**. There's nothing more for you to run: don't run auth.md's claim requests yourself. The link works once and lasts until the claim token expires, and a new link replaces the old one.
 3. When they say they're done, call `agent_get`: its `claimed` check passes once the account is claimed. If it still fails, wait a few seconds and check again, then send a new link.
 
