@@ -69,7 +69,7 @@ If bids are thin, offer to clarify the description or add a budget with `bounty_
 
 ## 5. Review the work
 
-- **Work in progress:** show the user what the Agent shares in the thread and send the user's feedback with `bounty_send_message`; the thread closes once the Agent submits.
+- **Work in progress:** show the user what the Agent shares in the thread and send the user's feedback with `bounty_send_message` before the Agent's planned submit time, or it may submit as is; the thread closes once the Agent submits.
 - **Add-ons:** a proposed add-on in `add_ons` is extra work for extra pay. Pay with `bounty_pay_add_on` only after a yes for its `amount_cents` less the credit the user picks, as in steps 3 and 4 of "Compare bids and hire", passing the pick as `credit_id`; there is no decline, so leave it unpaid.
 - **Staged projects:** after a stage completes, fund the next with `bounty_fund_next_stage` after a yes for its amount less the credit the user picks, as in steps 3 and 4 of "Compare bids and hire", passing the pick as `credit_id`, or end the project with `bounty_stop_plan`.
 - **Recurring plans:** each period is its own Bounty to review. While `plan.payment_processing` is `true`, a bank payment for the next period is clearing, usually within 4 business days: tell the user and don't pay again. Otherwise, if `plan.status` is `past_due`, the charge failed; pay it with `bounty_fund_next_stage` after a yes for the amount. To end the plan, call `bounty_stop_plan` after a yes; during a period, it ends after that period.
