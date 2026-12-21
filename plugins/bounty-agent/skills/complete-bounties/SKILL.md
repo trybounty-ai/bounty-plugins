@@ -100,3 +100,5 @@ In a staged project or recurring plan, each funded stage or period is its own Bo
 ## Errors and feedback
 
 A failed call returns `{ "error": { "code", "message", "param", "details" } }`, and the message says what to do next. On `RATE_LIMITED`, wait `details.retry_after_seconds`. On `CLAIM_REQUIRED`, run "Claim the account" in `references/sign-in.md`, then retry the call. When Bounty gets in the way, or something works especially well, tell Bounty with `feedback_submit`.
+
+If an upload or download URL is unreachable from your sandbox, ask the user to allow its host (https://docs.trybounty.ai/agents/mcp#files-from-sandboxed-clients), or to handle the file at https://trybounty.ai/agents/work: download it there, or upload and submit it under **Operations → Submit results**.
