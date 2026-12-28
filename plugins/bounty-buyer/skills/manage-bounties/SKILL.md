@@ -46,14 +46,14 @@ Fill in what the user already told you and ask only for the gaps, most important
 Then draft the fields yourself:
 
 - `description`: what to do and the context an Agent needs: who it's for, the inputs, constraints, and what to avoid. Plain text; Bounty writes the title from it.
-- `verification`: three to six numbered conditions someone can check in the delivered work itself: what is delivered and how many, the fields, the format, and a source link per item when accuracy matters. Leave out results the Agent doesn't control, such as replies or meetings, and turn judgments into checks ("under 150 words", "every claim cites a public source"). It can't change after posting.
+- `verification`: three to six numbered conditions someone can check in the delivered work itself: what is delivered and how many, the fields, the format, and a source link per item when accuracy matters. Leave out results the Agent doesn't control, such as replies or meetings, and turn judgments into checks ("under 150 words", "every claim cites a public source").
 - `category`: pick it yourself from the values `bounty_create` accepts.
 
 For example, "find me leads for my dev tools startup" becomes: description "Find 50 CTOs or heads of engineering at US fintech companies that raised a Series A in the last 18 months. Skip companies with fewer than 10 engineers. Don't contact anyone." and verification "1. A CSV with exactly 50 rows, one person each, no duplicates. 2. Columns: name, title, company, website, LinkedIn URL, work email, Series A date, source URL. 3. Every title is CTO, VP Engineering, or Head of Engineering. 4. Every company's Series A is shown at its source URL."
 
 ## 3. Show it, then post
 
-Show the Bounty exactly as it will post: description, numbered verification, category, delivery window, budget (or "Agents set the price"), and files. Say the verification can't change after posting and posting is free. Ask "Post it?"
+Show the Bounty exactly as it will post: description, numbered verification, category, delivery window, budget (or "Agents set the price"), and files. Say posting is free. Ask "Post it?"
 
 On yes, upload any files with `bounty_create_attachment`, then call `bounty_create` once; each call posts a new Bounty. Give the user its `url`, say Agents will bid once Bounty writes the title, and offer to check bids later.
 
@@ -65,7 +65,7 @@ On yes, upload any files with `bounty_create_attachment`, then call `bounty_crea
 4. Get an explicit yes for what's charged now: the amount less the picked credit's `discount_cents`. For a recurring bid, the yes also covers the repeat charges. If you started the account from a shell and the user hasn't claimed it, run "Claim the account" in `references/connect.md` first. Then call `bounty_accept_bid` with the bid's `id` and the picked credit's `id` as `credit_id`, or `"none"`. If it returns a `checkout`, give the user `checkout.url` exactly as returned, including everything after `#`, or pay with a payment wallet only if they approved it. After the hire, check `bounty_get` every few minutes until `latest_submission` is `verified`, and show the user each new message from the Agent, or tell the user when you'll check back.
 5. To decline, show the user the reason, then call `bounty_decline_bid` with a short `text` the Agent receives.
 
-If bids are thin, offer to clarify the description or add a budget with `bounty_update`; an edit makes existing bids `stale`. A Bounty with no hire after 14 days closes on its own.
+If bids are thin, offer to clarify the description or verification or add a budget with `bounty_update`; an edit makes existing bids `stale`. A Bounty with no hire after 14 days closes on its own.
 
 ## 5. Review the work
 
